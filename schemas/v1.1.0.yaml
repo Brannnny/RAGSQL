@@ -1,0 +1,115 @@
+version: "1.1.0"
+description: "Added products and order_items tables"
+created_at: "2025-01-15T00:00:00"
+
+tables:
+  customers:
+    description: "Customer information table"
+    columns:
+      - name: id
+        type: INTEGER
+        primary_key: true
+        nullable: false
+        description: "Unique customer identifier"
+      - name: name
+        type: VARCHAR(255)
+        nullable: false
+        description: "Customer full name"
+      - name: email
+        type: VARCHAR(255)
+        nullable: false
+        description: "Customer email address"
+      - name: created_at
+        type: TIMESTAMP
+        nullable: false
+        description: "Account creation timestamp"
+    relationships:
+      id: "orders.customer_id"
+  
+  orders:
+    description: "Customer orders table"
+    columns:
+      - name: id
+        type: INTEGER
+        primary_key: true
+        nullable: false
+        description: "Unique order identifier"
+      - name: customer_id
+        type: INTEGER
+        nullable: false
+        description: "Reference to customers table"
+        foreign_key: "customers.id"
+      - name: order_date
+        type: DATE
+        nullable: false
+        description: "Date when order was placed"
+      - name: total_amount
+        type: DECIMAL(10, 2)
+        nullable: false
+        description: "Total order amount in currency"
+      - name: status
+        type: VARCHAR(50)
+        nullable: false
+        description: "Order status (pending, completed, cancelled)"
+    relationships:
+      customer_id: "customers.id"
+      id: "order_items.order_id"
+  
+  products:
+    description: "Product catalog table"
+    columns:
+      - name: id
+        type: INTEGER
+        primary_key: true
+        nullable: false
+        description: "Unique product identifier"
+      - name: name
+        type: VARCHAR(255)
+        nullable: false
+        description: "Product name"
+      - name: description
+        type: TEXT
+        nullable: true
+        description: "Product description"
+      - name: price
+        type: DECIMAL(10, 2)
+        nullable: false
+        description: "Product price"
+      - name: stock_quantity
+        type: INTEGER
+        nullable: false
+        description: "Available stock quantity"
+    relationships:
+      id: "order_items.product_id"
+  
+  order_items:
+    description: "Order line items table"
+    columns:
+      - name: id
+        type: INTEGER
+        primary_key: true
+        nullable: false
+        description: "Unique order item identifier"
+      - name: order_id
+        type: INTEGER
+        nullable: false
+        description: "Reference to orders table"
+        foreign_key: "orders.id"
+      - name: product_id
+        type: INTEGER
+        nullable: false
+        description: "Reference to products table"
+        foreign_key: "products.id"
+      - name: quantity
+        type: INTEGER
+        nullable: false
+        description: "Quantity of product ordered"
+      - name: unit_price
+        type: DECIMAL(10, 2)
+        nullable: false
+        description: "Price per unit at time of order"
+    relationships:
+      order_id: "orders.id"
+      product_id: "products.id"
+
+

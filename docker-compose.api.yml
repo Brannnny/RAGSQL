@@ -1,0 +1,14 @@
+# Docker Compose override for API server mode
+# Usage: docker-compose -f docker-compose.yml -f docker-compose.api.yml up -d
+
+version: '3.8'
+
+services:
+  ragsql:
+    command: python api_server.py
+    ports:
+      - "8000:8000"
+    environment:
+      # Add any API-specific environment variables here
+      AUTO_INDEX: ${AUTO_INDEX:-false}
+

@@ -1,0 +1,67 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg14
+    container_name: ragsql-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ragsql}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - ragsql-network
+
+  ragsql:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ragsql-app
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      # OpenAI Configuration
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-text-embedding-3-small}
+      VECTOR_DIMENSION: ${VECTOR_DIMENSION:-1536}
+      
+      # PostgreSQL Configuration (use service name as host)
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: ${POSTGRES_PORT:-5432}
+      POSTGRES_DB: ${POSTGRES_DB:-ragsql}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      
+      # Schema Configuration
+      SCHEMA_DIR: /app/schemas
+      TOP_K: ${TOP_K:-5}
+    volumes:
+      # Mount schemas directory (read-only)
+      - ./schemas:/app/schemas:ro
+    command: python main.py
+    restart: unless-stopped
+    networks:
+      - ragsql-network
+    # Uncomment to expose API server port
+    # ports:
+    #   - "8000:8000"
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  ragsql-network:
+    driver: bridge
+
